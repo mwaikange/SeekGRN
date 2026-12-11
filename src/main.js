@@ -236,7 +236,7 @@ function admin() {
     '<div class="panel form-panel admin-panel">'+circularPicker()+
     '<p class="subtle">Publishing replaces the current circular for everyone. Vacancies close at 00:00 Namibia time on the closing date and are removed two days later.</p>'+
     (state.circularDraft?'<form id="publish-form"><h2>Review imported circular</h2>'+grid(input('draft','title','Circular title',null,state.circularDraft.title)+input('draft','advertised','Advertised date','date',state.circularDraft.advertised)+input('draft','closes','Closing date','date',state.circularDraft.closes))+
-      input('draft','jobsText','Vacancies (JSON)','textarea',state.circularDraft.jobsText)+'<p>'+state.circularDraft.jobs.length+' vacancies detected. Review titles, ministries, duty stations and instructions against the PDF.</p><button class="button primary">Publish circular</button></form>':'')+
+      '<p>'+state.circularDraft.jobs.length+' vacancies extracted automatically from the PDF.</p><details class="imported-vacancies"><summary>View extracted vacancies</summary><ol>'+state.circularDraft.jobs.map(job=>'<li><strong>'+escape(job.title)+'</strong><span>'+escape(job.org)+'</span><span>'+escape(job.station)+'</span></li>').join('')+'</ol></details><button class="button primary">Publish circular</button></form>':'')+
     (state.circular.jobs.length?action('Export reviewed vacancies','export-feed','download'):'')+'</div></section>';
 }
 async function reloadAccount() {
@@ -472,7 +472,6 @@ async function uploadCircular(file) {
   try {
     const {importCircular}=await import('./extract.js');
     state.circularDraft=await importCircular(file);
-    state.circularDraft.jobsText=JSON.stringify(state.circularDraft.jobs,null,2);
     status('Check the extracted vacancies against the circular.');
     render();
   } catch(error) { status(error.message,'error'); }
@@ -485,9 +484,17 @@ root.addEventListener('submit',async event=>{
   if(publishButton.disabled)return;
   publishButton.disabled=true;
   try {
-    const {title,advertised,closes,pdf,jobsText}=state.circularDraft;
-    const jobs=JSON.parse(jobsText);
-    if (!title?.trim()||!advertised||!closes||closes<advertised||!Array.isArray(jobs)||!jobs.length||jobs.some(j=>!j?.id||!j?.title||!j?.org||!j?.station)||new Set(jobs.map(j=>j.id)).size!==jobs.length) throw new Error('Enter a title, valid dates and unique, complete vacancies before replacing the feed.');
+    const {title,advertised,closes,pdf,jobs}=state.circularDraft;
+    if(!title?.trim()||!advertised||!closes)throw new Error('The circular title, advertised date and closing date must be read from the PDF.');
+    if(closes<advertised)throw new Error('The closing date cannot be earlier than the advertised date.');
+    if(!Array.isArray(jobs)||!jobs.length)throw new Error('No vacancies were extracted from the PDF. Choose a PSM circular with selectable text.');
+    const incomplete=jobs.findIndex(job=>!job?.id||!job.title?.trim()||!job.org?.trim()||!job.station?.trim());
+    if(incomplete>=0){
+      const job=jobs[incomplete];
+      const missing=[!job?.id&&'identifier',!job?.title?.trim()&&'title',!job?.org?.trim()&&'ministry or office',!job?.station?.trim()&&'duty station'].filter(Boolean);
+      throw new Error('Vacancy '+(incomplete+1)+' is missing its '+missing.join(' and ')+'. The importer should read this from the PDF; no vacancy names need to be entered manually.');
+    }
+    if(new Set(jobs.map(job=>job.id)).size!==jobs.length)throw new Error('The PDF produced duplicate vacancy entries. Please upload the circular again.');
     const next={title,advertised,closes,pdf,jobs};
     if(expired(next)) throw new Error('Enter a closing date in the future.');
     await put('circular',next);
