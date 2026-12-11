@@ -333,6 +333,13 @@ html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .document-preview h2 { margin: 0 0 .75rem; }
 .document-preview form { margin-bottom: .75rem; }
 
+.imported-vacancies{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.imported-vacancies summary{font-weight:700;cursor:pointer}
+.imported-vacancies ol{max-height:280px;overflow:auto;margin:10px 0 0;padding-left:25px}
+.imported-vacancies li{padding:8px 0;border-top:1px solid var(--line)}
+.imported-vacancies li strong,.imported-vacancies li span{display:block}
+.imported-vacancies li span{color:var(--muted);font-size:12px}
+
 .footer-stats{display:flex;justify-content:center;align-items:center;gap:28px;margin-top:5px;color:#172a22;font-size:15px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
 .footer-stat{display:inline-flex;align-items:center;gap:8px}
 .footer-stat-dot{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%}

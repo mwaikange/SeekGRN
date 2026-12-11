@@ -18,7 +18,7 @@ export function pageLines(items) {
   return byLine.sort((a,b)=>b.y-a.y).map(line=>line.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(item=>item.str.trim()).join(' ')).join('\n');
 }
 
-const tidy=s=>s.replace(/Post s/g,'Posts').replace(/\bW indhoek\b/g,'Windhoek').replace(/\bP osts?\b/g,m=>m.replace(' ','')).replace(/COUNC IL/g,'COUNCIL').replace(/LABOU R/g,'LABOUR').replace(/Gra de/g,'Grade').replace(/A dministrative/g,'Administrative').replace(/P harmacist/g,'Pharmacist').replace(/D istrict/g,'District').replace(/O ffice/g,'Office').replace(/Office r/g,'Officer').trim();
+const tidy=s=>s.replace(/Post s/g,'Posts').replace(/\bpos\s*t(s?)\b/gi,(_,plural)=>'Post'+plural).replace(/\bW indhoek\b/g,'Windhoek').replace(/\bP osts?\b/g,m=>m.replace(' ','')).replace(/COUNC IL/g,'COUNCIL').replace(/LABOU R/g,'LABOUR').replace(/Gra de/g,'Grade').replace(/A dministrative/g,'Administrative').replace(/P harmacist/g,'Pharmacist').replace(/D istrict/g,'District').replace(/O ffice/g,'Office').replace(/Office r/g,'Officer').trim();
 const fixCase=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s/-])([a-z])/g,(_,p,c)=>p+c.toUpperCase()).replace(/\b(Of|The|And|For)\b/g,w=>w.toLowerCase()):s;
 const unitLabels={department:'Department',directorate:'Directorate',division:'Division',subdivision:'Subdivision',sector:'Sector',section:'Section'};
 const unitKeys=Object.keys(unitLabels);
@@ -61,7 +61,7 @@ export function withBundledVacancyUnits(circular, index) {
 
 export function parseCircular(pages) {
  const intro=pages.slice(0,4).join(' ').replace(/\s+/g,' ');
- const issue=intro.match(/PSM\s+CIRCULAR\s+NO\.?\s*([IVXLCDM]+|\d+)\s+OF\s+(\d{4})/i);
+ const issue=intro.match(/PSM\s+CIRCULAR\s+NO\.?\s*([A-Z]+|\d+)\s+OF\s+(\d{4})/i);
  const advertised=isoDate(intro.match(/advertised\s+on\s*:?\s*(\d{1,2}\s+[a-z]+\s+\d{4})/i)?.[1]||'');
  const closes=isoDate(intro.match(/closing\s+date\s*:?\s*(\d{1,2}\s+[a-z]+\s+\d{4})/i)?.[1]||'');
  const jobs=[];let org='',unit='',units={},current=null;
